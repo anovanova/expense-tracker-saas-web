@@ -17,6 +17,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { DynamicInput } from "@/components/ui/custom/dynamicInput";
+import { toast } from "sonner";
 
 const formSchema = z.object({
   email: z.email().min(3, "Email must be at least 5 characters."),
@@ -53,7 +54,9 @@ export default function Home() {
       });
 
       const data = await response.json();
-      console.log(data);
+      if (data.success) {
+      }
+      toast.error(data.error);
     },
   });
 
@@ -114,12 +117,27 @@ export default function Home() {
               </FieldGroup>
             </CardContent>
             <CardFooter className="flex-col gap-2">
-              <Button size="lg" type="submit" className="w-full">
-                Login
-              </Button>
-              <Button size="lg" variant="outline" className="w-full">
-                Register
-              </Button>
+              <form.Subscribe
+                selector={(state) => [state.canSubmit, state.isSubmitting]}
+              >
+                {([canSubmit, isSubmitting]) => {
+                  return (
+                    <>
+                      <Button
+                        size="lg"
+                        type="submit"
+                        className="w-full"
+                        disabled={!canSubmit}
+                      >
+                        {isSubmitting ? "Submitting..." : "Login"}
+                      </Button>
+                      <Button size="lg" variant="outline" className="w-full">
+                        Register
+                      </Button>
+                    </>
+                  );
+                }}
+              </form.Subscribe>
             </CardFooter>
           </form>
         </Card>
