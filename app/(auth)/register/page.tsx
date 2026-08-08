@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/field";
 import { DynamicInput } from "@/components/ui/custom/dynamicInput";
 import { toast } from "sonner";
+import { redirect, RedirectType } from "next/navigation";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 5 characters."),
@@ -67,6 +68,11 @@ export default function Registration() {
       toast.error(data.error);
     },
   });
+
+  const handleCancel = (e) => {
+    e.preventDefault();
+    redirect("/login", RedirectType.push);
+  };
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -135,6 +141,7 @@ export default function Registration() {
                         size="lg"
                         variant="destructive"
                         className="w-full"
+                        onClick={handleCancel}
                       >
                         Cancel
                       </Button>
