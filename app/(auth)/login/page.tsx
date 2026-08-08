@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/field";
 import { DynamicInput } from "@/components/ui/custom/dynamicInput";
 import { toast } from "sonner";
+import { redirect, RedirectType } from "next/navigation";
 
 const formSchema = z.object({
   email: z.email().min(3, "Email must be at least 5 characters."),
@@ -38,7 +39,7 @@ const inputs = [
   },
 ];
 
-export default function Home() {
+export default function Login() {
   const form = useForm({
     defaultValues: {
       email: "",
@@ -59,6 +60,11 @@ export default function Home() {
       toast.error(data.error);
     },
   });
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+    redirect("/register", RedirectType.push);
+  };
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -131,7 +137,12 @@ export default function Home() {
                       >
                         {isSubmitting ? "Submitting..." : "Login"}
                       </Button>
-                      <Button size="lg" variant="outline" className="w-full">
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        className="w-full"
+                        onClick={handleRegister}
+                      >
                         Register
                       </Button>
                     </>
