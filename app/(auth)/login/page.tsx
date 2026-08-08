@@ -38,7 +38,7 @@ const inputs = [
   },
 ];
 
-export default function Home() {
+export default function Login() {
   const form = useForm({
     defaultValues: {
       email: "",
