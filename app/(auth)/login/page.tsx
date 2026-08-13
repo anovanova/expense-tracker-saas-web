@@ -56,6 +56,7 @@ export default function Login() {
 
       const data = await response.json();
       if (data.success) {
+        redirect("/dashboard", RedirectType.push);
       }
       toast.error(data.error);
     },
