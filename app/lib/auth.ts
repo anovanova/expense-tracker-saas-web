@@ -10,7 +10,7 @@ export async function checkAndRefreshSession() {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access_token")?.value;
   const refreshToken = cookieStore.get("refresh_token")?.value;
-  const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+  const secret = new TextEncoder().encode(process.env.JWT_ACCESS_SECRET);
 
   // 1. Cryptographically verify Access Token locally at BFF level
   if (accessToken) {

@@ -32,6 +32,7 @@ import {
   LogOut,
   CircleUserRound,
   ChevronsUpDown,
+  UserRound,
 } from "lucide-react";
 
 const items = [
@@ -39,6 +40,19 @@ const items = [
     title: "Dashboard",
     url: "/dashboard",
     icon: ChartColumn,
+  },
+];
+
+const dropdownMenuItems = [
+  {
+    title: "Profile",
+    url: "/profile",
+    icon: UserRound,
+  },
+  {
+    title: "Settings",
+    url: "/dashboard",
+    icon: Settings,
   },
 ];
 
@@ -89,10 +103,15 @@ export function AppSidebar() {
           <DropdownMenuContent className="w-40" side="right">
             <DropdownMenuGroup>
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuItem>
-                <Settings />
-                Settings
-              </DropdownMenuItem>
+              {dropdownMenuItems.map((item) => (
+                <DropdownMenuItem
+                  key={item.title}
+                  render={<Link href={item.url} />}
+                >
+                  <item.icon />
+                  {item.title}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>

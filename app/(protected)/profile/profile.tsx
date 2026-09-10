@@ -1,0 +1,38 @@
+"use client";
+import { Button } from "@/components/ui/button";
+import { CircleUserRound } from "lucide-react";
+
+interface User {
+  avatar_url: string | null;
+  name: string;
+  email: string;
+}
+
+export default function Profile(userData: User) {
+  return (
+    <div className="h-full">
+      <div className="h-full flex flex-col flex-1 items-center justify-center relative">
+        <div>
+          {userData.avatar_url === null ? (
+            <CircleUserRound size={150} />
+          ) : (
+            <></>
+          )}
+          <div className="flex justify-center">
+            <Button>Change Avatar</Button>
+          </div>
+        </div>
+        <div className="flex flex-col text-center mt-5">
+          <h4 className="font-bold text-lg">{userData.name}</h4>
+          <p className="font-normal text-neutral-500">{userData.email}</p>
+        </div>
+        <div className="w-full bg-sidebar rounded-md absolute shadow-md bottom-0 flex justify-end gap-1 p-5 ">
+          <Button size={"lg"} variant={"destructive"}>
+            Back
+          </Button>
+          <Button size={"lg"}>Save</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
