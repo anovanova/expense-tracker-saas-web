@@ -29,16 +29,19 @@ export default function Profile(userData: User) {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
+      const response = await fetch("/api/users/update", {
+        method: "PATCH",
         body: JSON.stringify(value),
       });
 
       const data = await response.json();
       if (data.success) {
-        toast.success("Updated Successfully!");
+        toast.success("Update Successfull!");
+      } else {
+        toast.error(data.error);
       }
-      toast.error(data.error);
+
+      setEditToggle(false);
     },
   });
 
@@ -135,7 +138,19 @@ export default function Profile(userData: User) {
             <Button size={"lg"} variant={"secondary"}>
               Back
             </Button>
-            <Button size={"lg"}>Save</Button>
+            <form.Subscribe
+              selector={(state) => [state.canSubmit, state.isSubmitting]}
+            >
+              {([canSubmit, isSubmitting]) => {
+                return (
+                  <>
+                    <Button size={"lg"} type="submit" disabled={!canSubmit}>
+                      {isSubmitting ? "Saving..." : "Save"}
+                    </Button>
+                  </>
+                );
+              }}
+            </form.Subscribe>
           </div>
         </div>
       </div>
