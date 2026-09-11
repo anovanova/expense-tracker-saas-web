@@ -1,12 +1,18 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { CircleUserRound, SquarePen } from "lucide-react";
+import { useForm } from "@tanstack/react-form";
+import * as z from "zod";
 
 interface User {
   avatar_url: string | null;
   name: string;
   email: string;
 }
+
+const formSchema = z.object({
+  name: z.string().min(1, "Name is required."),
+});
 
 export default function Profile(userData: User) {
   return (
