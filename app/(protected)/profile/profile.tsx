@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { CircleUserRound } from "lucide-react";
+import { CircleUserRound, SquarePen } from "lucide-react";
 
 interface User {
   avatar_url: string | null;
@@ -23,7 +23,15 @@ export default function Profile(userData: User) {
           </div>
         </div>
         <div className="flex flex-col text-center mt-5">
-          <h4 className="font-bold text-lg">{userData.name}</h4>
+          <div className="flex flex-col text-center relative">
+            <h4 className="font-bold text-lg">{userData.name}</h4>
+            <div className="absolute -right-1">
+              <Button size={"sm"} variant={"ghost"}>
+                <SquarePen />
+              </Button>
+            </div>
+          </div>
+
           <p className="font-normal text-neutral-500">{userData.email}</p>
         </div>
         <div className="w-full bg-sidebar rounded-md absolute shadow-md bottom-0 flex justify-end gap-1 p-5 ">
