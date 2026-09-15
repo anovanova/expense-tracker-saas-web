@@ -9,3 +9,12 @@ export const jwtDecode = async () => {
 
   return userId;
 };
+
+export const jwtRefreshDecode = async () => {
+  const cookieStore = await cookies();
+  const refreshToken = cookieStore.get("refresh_token")!.value;
+  const payload = decodeJwt(refreshToken);
+  const userId = payload.sub as string;
+
+  return userId;
+};
