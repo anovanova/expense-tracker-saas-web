@@ -1,7 +1,15 @@
 // proxy.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
+import { isExpired } from "./app/lib/jwt";
+
+const PUBLIC_PATHS = ["/login", "/register", "/"];
+
+function isPublicPath(pathname: string) {
+  return PUBLIC_PATHS.some((path) =>
+    path === "/" ? pathname === "/" : pathname.startsWith(path),
+  );
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -10,56 +18,53 @@ export async function proxy(request: NextRequest) {
   const accessToken = request.cookies.get("access_token")?.value;
   const refreshToken = request.cookies.get("refresh_token")?.value;
 
-  // 2. Define your security boundary
-  const isProtectedRoute = pathname.startsWith("/dashboard");
-  if (!isProtectedRoute) return NextResponse.next();
-
-  // --- SCENARIO A: The Ghost (No tokens at all) ---
-  if (!accessToken && !refreshToken) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("from", pathname); // Remember where they wanted to go
-    return NextResponse.redirect(loginUrl);
-  }
-
-  // --- SCENARIO B: Has Access Token ---
-  if (accessToken) {
-    try {
-      const secret = new TextEncoder().encode(process.env.JWT_ACCESS_SECRET);
-      await jwtVerify(accessToken, secret);
-
-      // Access token is valid! Let them pass immediately.
+  if (!refreshToken) {
+    if (isPublicPath(pathname)) {
       return NextResponse.next();
-    } catch (err) {
-      console.log("Proxy Node: Access token is expired or altered.");
     }
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  // --- SCENARIO C: Access Token is dead, but Refresh Token is alive ---
-  if (refreshToken) {
-    try {
-      const secret = new TextEncoder().encode(process.env.JWT_REFRESH_SECRET);
-      await jwtVerify(refreshToken, secret);
-
-      // Access token is valid! Let them pass immediately.
-      return NextResponse.next();
-    } catch (err) {
-      console.log("Proxy Node: Refresh token is expired or altered.");
-      return redirectToLogin(request);
-    }
+  if (accessToken && !isExpired(accessToken)) {
+    return NextResponse.next();
   }
 
-  return redirectToLogin(request);
-}
+  try {
+    const refreshRes = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/session`,
+      {
+        method: "POST",
+        headers: { cookie: request.headers.get("cookie") ?? "" },
+        cache: "no-store",
+      },
+    );
 
-function redirectToLogin(request: NextRequest) {
-  const loginUrl = new URL("/login", request.url);
-  const response = NextResponse.redirect(loginUrl);
-  response.cookies.delete("accessToken");
-  response.cookies.delete("refreshToken");
-  return response;
+    if (!refreshRes.ok) {
+      // Refresh token itself is invalid/expired → force re-login
+      const response = NextResponse.redirect(new URL("/login", request.url));
+      response.cookies.delete("access_token");
+      response.cookies.delete("refresh_token");
+      return response;
+    }
+
+    const response = NextResponse.next();
+    // Forward every Set-Cookie the BFF issued (new access + rotated refresh)
+    const setCookies =
+      refreshRes.headers.getSetCookie?.() ??
+      ([refreshRes.headers.get("set-cookie")].filter(Boolean) as string[]);
+
+    setCookies.forEach((cookie) =>
+      response.headers.append("set-cookie", cookie),
+    );
+
+    return response;
+  } catch {
+    // Network/BFF failure — don't hard-fail the whole request, let downstream 401 naturally
+    return NextResponse.next();
+  }
 }
 
 export const config = {
   // Protect all paths under dashboard
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/profile/:path*"],
 };
