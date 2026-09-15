@@ -1,10 +1,9 @@
 // lib/auth.ts
 import { cookies } from "next/headers";
 import { jwtVerify } from "jose";
-
-// Point this to your internal NestJS service URL (e.g., Docker network, private VPC, or localhost)
-const NEST_BACKEND_URL =
-  process.env.NEST_BACKEND_URL || "http://localhost:3001";
+import { jwtRefreshDecode } from "./jwtDecode";
+import { redirect } from "next/navigation";
+import { fetchWithRefreshAuth } from "./api";
 
 export async function checkAndRefreshSession() {
   const cookieStore = await cookies();
@@ -16,7 +15,7 @@ export async function checkAndRefreshSession() {
   if (accessToken) {
     try {
       const { payload } = await jwtVerify(accessToken, secret);
-      return payload;
+      return payload.sub;
     } catch (err) {
       console.log(
         "BFF Node: Access token expired. Proxying refresh to NestJS...",
@@ -27,12 +26,13 @@ export async function checkAndRefreshSession() {
   // 2. If dead, forward the Refresh Token to NestJS
   if (refreshToken) {
     try {
-      const response = await fetch(`${NEST_BACKEND_URL}/auth/refresh`, {
+      const userId = await jwtRefreshDecode();
+      const response = await fetchWithRefreshAuth(`/auth/refresh`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ refreshToken }),
+        body: JSON.stringify({ refresh_token: refreshToken, userId }),
       });
 
       // If NestJS rejects the refresh token (expired, blacklisted, rotated)
@@ -62,12 +62,11 @@ export async function checkAndRefreshSession() {
 
       const { payload } = await jwtVerify(access_token, secret);
 
-      return { user: payload };
+      return payload.sub;
     } catch (error) {
       console.error("BFF Refresh Error:", error);
-      // Clean up poisoned browser state
-      cookieStore.delete("accessToken");
-      cookieStore.delete("refreshToken");
+
+      redirect("/login");
     }
   }
 
