@@ -51,7 +51,7 @@ const dropdownMenuItems = [
   },
   {
     title: "Settings",
-    url: "/dashboard",
+    url: "/settings",
     icon: Settings,
   },
 ];
