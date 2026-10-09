@@ -33,6 +33,7 @@ import {
   CircleUserRound,
   ChevronsUpDown,
   UserRound,
+  CreditCard,
 } from "lucide-react";
 
 const items = [
@@ -40,6 +41,11 @@ const items = [
     title: "Dashboard",
     url: "/dashboard",
     icon: ChartColumn,
+  },
+  {
+    title: "Accounts",
+    url: "/accounts",
+    icon: CreditCard,
   },
 ];
 
