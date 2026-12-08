@@ -65,6 +65,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Protect all paths under dashboard
-  matcher: ["/dashboard/:path*", "/profile/:path*", "/accounts/:path"],
+  matcher: [
+    "/dashboard/:path*",
+    "/profile/:path*",
+    "/accounts/:path",
+    "/accounts",
+    "/categories/:path",
+    "/categories",
+  ],
 };
