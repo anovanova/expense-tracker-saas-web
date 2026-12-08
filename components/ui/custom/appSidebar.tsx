@@ -34,6 +34,7 @@ import {
   ChevronsUpDown,
   UserRound,
   CreditCard,
+  LayoutList,
 } from "lucide-react";
 
 const items = [
@@ -46,6 +47,11 @@ const items = [
     title: "Accounts",
     url: "/accounts",
     icon: CreditCard,
+  },
+  {
+    title: "Categories",
+    url: "/categories",
+    icon: LayoutList,
   },
 ];
 
