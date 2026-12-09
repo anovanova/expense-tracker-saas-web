@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export default async function AccountsPage() {
+export default async function CategoriesPage() {
   const data = await fetchWithAuth(`/categories`);
   const categoriesData = await data.json();
 

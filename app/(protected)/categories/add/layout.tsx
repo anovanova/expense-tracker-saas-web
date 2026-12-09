@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Add Categories page",
 };
 
-export default function AddAccountsLayout({
+export default function AddCategoriesLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
