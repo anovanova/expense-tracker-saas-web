@@ -29,7 +29,9 @@ export default function Categories({
     router.push("/categories/add");
   };
 
-  const handleEditRemoveClick = () => {};
+  const handleEditRemoveClick = () => {
+    router.push("/categories/edit-remove");
+  };
 
   return (
     <div className="w-full h-full relative">
