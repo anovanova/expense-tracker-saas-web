@@ -25,7 +25,9 @@ export default function Categories({
 }) {
   const router = useRouter();
 
-  const handleClick = () => {};
+  const handleClick = () => {
+    router.push("/categories/add");
+  };
 
   const handleEditRemoveClick = () => {};
 
