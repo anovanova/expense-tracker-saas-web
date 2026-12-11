@@ -32,7 +32,9 @@ export default function Transactions({
 }) {
   const router = useRouter();
 
-  const handleClick = () => {};
+  const handleClick = () => {
+    router.push("/transactions/add");
+  };
 
   const handleEditRemoveClick = () => {};
 
