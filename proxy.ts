@@ -72,5 +72,6 @@ export const config = {
     "/accounts",
     "/categories/:path",
     "/categories",
+    "/transactions",
   ],
 };
