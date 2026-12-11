@@ -35,6 +35,7 @@ import {
   UserRound,
   CreditCard,
   LayoutList,
+  DollarSign,
 } from "lucide-react";
 
 const items = [
@@ -52,6 +53,11 @@ const items = [
     title: "Categories",
     url: "/categories",
     icon: LayoutList,
+  },
+  {
+    title: "Transactions",
+    url: "/transactions",
+    icon: DollarSign,
   },
 ];
 
