@@ -10,16 +10,21 @@ import { DynamicInput } from "@/components/ui/custom/dynamicInput";
 
 type TransactionsFormValues = {
   transactions: {
-    account: string;
-    category: string;
+    account_id: string;
+    category_id: string;
     amount: string;
   }[];
 };
 
-const transactionSchema = z.object({
-  account: z.string().min(1, "Account is required"),
+interface Option {
+  label: string;
+  value: string;
+}
 
-  category: z.string().min(1, "Category is required"),
+const transactionSchema = z.object({
+  account_id: z.string().min(1, "Account is required"),
+
+  category_id: z.string().min(1, "Category is required"),
 
   amount: z.string().min(1, "Amount value should be greater than 0"),
 });
@@ -30,14 +35,20 @@ const transactionFormSchema = z.object({
     .min(1, "At least one Transaction is required"),
 });
 
-export default function AddTransactionsForm() {
+export default function AddTransactionsForm({
+  accountsData,
+  categoriesData,
+}: {
+  accountsData: Option[];
+  categoriesData: Option[];
+}) {
   const router = useRouter();
   const form = useForm({
     defaultValues: {
       transactions: [
         {
-          account: "",
-          category: "",
+          account_id: "",
+          category_id: "",
           amount: "0",
         },
       ],
@@ -48,14 +59,15 @@ export default function AddTransactionsForm() {
     },
 
     onSubmit: async ({ value }) => {
-      const response = await fetch("/api/categories/add", {
+      const response = await fetch("/api/transactions/add", {
         method: "POST",
         body: JSON.stringify(value),
       });
 
       const data = await response.json();
       if (data.success) {
-        toast.success("Categories Successfully Added!");
+        toast.success("Transactions Successfully Added!");
+        form.reset();
         router.refresh();
       }
       if (data.error) {
@@ -111,7 +123,7 @@ export default function AddTransactionsForm() {
                 </form.Field>
 
                 {/* Description */}
-                <form.Field name={`transactions[${index}].account`}>
+                <form.Field name={`transactions[${index}].account_id`}>
                   {(subField) => {
                     const isInvalid =
                       subField.state.meta.isTouched &&
@@ -126,10 +138,7 @@ export default function AddTransactionsForm() {
                           onValueChange={(value) =>
                             subField.handleChange(String(value ?? ""))
                           }
-                          options={[
-                            { label: "Income", value: "INCOME" },
-                            { label: "Expense", value: "EXPENSE" },
-                          ]}
+                          options={accountsData}
                         />
 
                         {isInvalid && (
@@ -140,7 +149,7 @@ export default function AddTransactionsForm() {
                   }}
                 </form.Field>
 
-                <form.Field name={`transactions[${index}].category`}>
+                <form.Field name={`transactions[${index}].category_id`}>
                   {(subField) => {
                     const isInvalid =
                       subField.state.meta.isTouched &&
@@ -155,10 +164,7 @@ export default function AddTransactionsForm() {
                           onValueChange={(value) =>
                             subField.handleChange(String(value ?? ""))
                           }
-                          options={[
-                            { label: "Income", value: "INCOME" },
-                            { label: "Expense", value: "EXPENSE" },
-                          ]}
+                          options={categoriesData}
                         />
 
                         {isInvalid && (
@@ -189,8 +195,9 @@ export default function AddTransactionsForm() {
                 variant="outline"
                 onClick={() =>
                   field.pushValue({
-                    name: "",
-                    type: "",
+                    account_id: "",
+                    category_id: "",
+                    amount: "0",
                   })
                 }
               >
