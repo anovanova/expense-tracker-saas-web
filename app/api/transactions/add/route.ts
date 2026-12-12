@@ -5,13 +5,17 @@ import { jwtDecode } from "@/app/lib/jwtDecode";
 export async function POST(req: NextRequest) {
   try {
     const userId = await jwtDecode();
+    const { transactions } = await req.json();
 
     // Forward request to backend for creating transactions
-    const backendRes = await fetchWithAuth(`/transactions/create-many/${userId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(req.body),
-    });
+    const backendRes = await fetchWithAuth(
+      `/transactions/create-many/${userId}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transactions }),
+      },
+    );
 
     if (!backendRes.ok) {
       const resData = await backendRes.json();
