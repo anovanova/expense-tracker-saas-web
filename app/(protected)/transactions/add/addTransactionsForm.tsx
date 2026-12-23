@@ -31,7 +31,11 @@ const transactionSchema = z.object({
     .min(1, "Amount value should be greater than 0")
     .refine((val) => Number(val) !== 0, {
       message: "Amount value cannot be zero",
-    }),
+    })
+    .regex(
+      /^(0\.[0-9]+|[1-9][0-9]*(\.[0-9]+)?)$/,
+      "Invalid format or leading zeros",
+    ),
 });
 
 const transactionFormSchema = z.object({
