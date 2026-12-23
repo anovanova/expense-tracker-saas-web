@@ -26,7 +26,12 @@ const transactionSchema = z.object({
 
   category_id: z.string().min(1, "Category is required"),
 
-  amount: z.string().min(1, "Amount value should be greater than 0"),
+  amount: z
+    .string()
+    .min(1, "Amount value should be greater than 0")
+    .refine((val) => Number(val) !== 0, {
+      message: "Amount value cannot be zero",
+    }),
 });
 
 const transactionFormSchema = z.object({
@@ -101,7 +106,7 @@ export default function AddTransactionsForm({
                         <FieldLabel>Amount</FieldLabel>
 
                         <DynamicInput
-                          type={"text"}
+                          type={"amount"}
                           id={subField.name}
                           name={subField.name}
                           value={subField.state.value}
