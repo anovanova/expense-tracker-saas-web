@@ -28,6 +28,14 @@ type TextInputProps = Omit<
   type: "text";
 };
 
+// Amount props
+type AmountInputProps = Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "type"
+> & {
+  type: "amount";
+};
+
 // Password props
 type PasswordInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -50,6 +58,7 @@ type SelectInputProps = Omit<
 // Combined props
 export type DynamicInputProps =
   | TextInputProps
+  | AmountInputProps
   | PasswordInputProps
   | SelectInputProps;
 
@@ -110,6 +119,45 @@ const DynamicInput = React.forwardRef<HTMLInputElement, DynamicInputProps>(
             </span>
           </Button>
         </div>
+      );
+    }
+
+    if (props.type === "amount") {
+      const { className, ...inputProps } = props;
+
+      const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { onChange } = props;
+        // 1. Strip anything that isn't a digit or dot
+        const cleaned = e.target.value.replace(/[^0-9.]/g, "");
+
+        e.target.value = cleanDecimalInput(cleaned)!;
+
+        return onChange?.(e);
+      };
+
+      const cleanDecimalInput = (input: string) => {
+        const parts = input.split(".");
+        if (parts.length > 2) {
+          return `${parts[0]}.${parts.slice(1).join("")}`;
+        }
+
+        // 3. Optional: enforce max decimal places
+        if (parts[1]?.length > 2) {
+          return `${parts[0]}.${parts[1].slice(0, 2)}`;
+        }
+
+        return input;
+      };
+
+      return (
+        <Input
+          {...inputProps}
+          type="text"
+          className={className}
+          ref={ref}
+          inputMode="decimal"
+          onChange={handleChange}
+        />
       );
     }
 

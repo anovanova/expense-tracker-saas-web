@@ -1,12 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-
-interface Account {
-  id: string;
-  name: string;
-  type: string;
-}
+import { Account } from "@/app/types/accounts";
 
 export default function Accounts({
   accountsData,

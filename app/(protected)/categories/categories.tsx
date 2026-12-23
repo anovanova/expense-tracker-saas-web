@@ -11,12 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
-interface Category {
-  id: string;
-  name: string;
-  type: string;
-}
+import { Category } from "@/app/types/categories";
 
 export default function Categories({
   categoriesData,
