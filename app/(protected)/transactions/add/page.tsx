@@ -15,6 +15,8 @@ import { Category } from "@/app/types/categories";
 interface Transaction {
   id: string;
   amount: number;
+  category_id: string;
+  account_id: string;
   category: {
     name: string;
     type: string;
