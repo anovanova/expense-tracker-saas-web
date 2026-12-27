@@ -62,7 +62,7 @@ export default function EditRemoveCategoriesForm({
 
       const data = await response.json();
       if (data.success) {
-        toast.success("Accounts Successfully Edited/Removed!");
+        toast.success("Categories Successfully Edited/Removed!");
         router.refresh();
         form.reset({ categories: categoriesData });
       }
