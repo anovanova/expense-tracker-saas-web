@@ -36,7 +36,9 @@ export default function Transactions({
     router.push("/transactions/add");
   };
 
-  const handleEditRemoveClick = () => {};
+  const handleEditRemoveClick = () => {
+    router.push("/transactions/edit-remove");
+  };
 
   return (
     <div className="w-full h-full relative">
