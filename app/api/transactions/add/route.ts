@@ -4,7 +4,7 @@ import { jwtDecode } from "@/app/lib/jwtDecode";
 
 export async function POST(req: NextRequest) {
   try {
-    const userId = await jwtDecode();
+    const { userId } = await jwtDecode();
     const { transactions } = await req.json();
 
     // Forward request to backend for creating transactions

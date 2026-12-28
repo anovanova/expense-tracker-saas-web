@@ -6,8 +6,9 @@ export const jwtDecode = async () => {
   const accessToken = cookieStore.get("access_token")!.value;
   const payload = decodeJwt(accessToken);
   const userId = payload.sub as string;
+  const role = payload.role;
 
-  return userId;
+  return { userId, role };
 };
 
 export const jwtRefreshDecode = async () => {

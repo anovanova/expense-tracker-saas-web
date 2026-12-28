@@ -38,26 +38,32 @@ import {
   DollarSign,
 } from "lucide-react";
 
+import { Role } from "@/app/types/role";
+
 const items = [
   {
     title: "Dashboard",
     url: "/dashboard",
     icon: ChartColumn,
+    roles: ["SUPERADMIN", "USER"],
   },
   {
     title: "Accounts",
     url: "/accounts",
     icon: CreditCard,
+    roles: ["USER"],
   },
   {
     title: "Categories",
     url: "/categories",
     icon: LayoutList,
+    roles: ["USER"],
   },
   {
     title: "Transactions",
     url: "/transactions",
     icon: DollarSign,
+    roles: ["USER"],
   },
 ];
 
@@ -74,8 +80,11 @@ const dropdownMenuItems = [
   },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({ role }: { role: Role }) {
   const pathname = usePathname();
+
+  const navItems = items.filter((item) => item.roles.includes(role));
+
   return (
     <Sidebar>
       <SidebarHeader className="text-center pt-5">
@@ -86,7 +95,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Menu</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
+              {navItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     size={"lg"}
