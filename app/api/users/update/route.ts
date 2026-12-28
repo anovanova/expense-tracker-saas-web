@@ -5,7 +5,7 @@ import { jwtDecode } from "@/app/lib/jwtDecode";
 export async function PATCH(req: NextRequest) {
   try {
     const { name } = await req.json();
-    const userId = await jwtDecode();
+    const { userId } = await jwtDecode();
 
     // 1. Forward credentials to external backend
     const backendRes = await fetchWithAuth(`/users/${userId}`, {
