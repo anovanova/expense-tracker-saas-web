@@ -1,6 +1,7 @@
 // proxy.ts
 import { NextResponse, type NextRequest } from "next/server";
 import { verifySession, type Role, type Session } from "@/lib/session";
+import { jwtRefreshDecode } from "@/app/lib/jwtDecode";
 
 // Matched routes require login. Those listed here also require a role.
 const rules: { prefix: string; roles: Role[] }[] = [
@@ -23,13 +24,20 @@ function hasAccess(pathname: string, role: Role) {
 }
 
 async function refreshTokens(request: NextRequest) {
+  const refreshToken = request.cookies.get("refresh_token")?.value;
+  const userId = await jwtRefreshDecode();
+
   try {
-    return await fetch(`${process.env.APP_URL}/api/auth/session`, {
+    return await fetch(`${process.env.EXTERNAL_BACKEND_URL}/auth/refresh`, {
       method: "POST",
-      headers: { cookie: request.headers.get("cookie") ?? "" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${refreshToken ?? ""}`,
+      },
+      body: JSON.stringify({ refresh_token: refreshToken, userId }),
       cache: "no-store",
     });
-  } catch {
+  } catch (error) {
     return null;
   }
 }
@@ -61,6 +69,7 @@ async function authenticate(request: NextRequest): Promise<Auth> {
   const renewed = await verifySession(
     request.cookies.get("access_token")?.value,
   );
+
   if (!renewed) return { status: "unauthenticated" };
 
   return {
